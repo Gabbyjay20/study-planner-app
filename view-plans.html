@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View All Plans - Study Planner</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<h1>All Study Plans</h1>
+
+<nav>
+    <button onclick="goHome()">Home</button>
+    <button onclick="viewStatistics()">View Statistics</button>
+</nav>
+
+<h2>All Plans</h2>
+
+<ul id="allPlansList">
+</ul>
+
+<script>
+// Load all plans when page opens
+window.onload = function() {
+    loadAllPlans();
+}
+
+// Load all plans from localStorage
+function loadAllPlans() {
+    const plans = JSON.parse(localStorage.getItem('studyPlans')) || [];
+    displayAllPlans(plans);
+}
+
+// Display all plans
+function displayAllPlans(plans) {
+    const list = document.getElementById("allPlansList");
+    list.innerHTML = "";
+
+    if (plans.length === 0) {
+        list.innerHTML = "<li>No plans found. <a href='index.html'>Add a plan</a></li>";
+        return;
+    }
+
+    plans.forEach(function(plan) {
+        const item = document.createElement("li");
+        item.innerHTML = `${plan.subject} - ${plan.time} (Created: ${new Date(plan.created_at).toLocaleDateString()}) <button onclick='deletePlan(${plan.id})'>Delete</button>`;
+        list.appendChild(item);
+    });
+}
+
+// Delete plan
+function deletePlan(id) {
+    if (confirm('Are you sure you want to delete this plan?')) {
+        let plans = JSON.parse(localStorage.getItem('studyPlans')) || [];
+        plans = plans.filter(plan => plan.id !== id);
+        localStorage.setItem('studyPlans', JSON.stringify(plans));
+        loadAllPlans();
+    }
+}
+
+// Navigate to home
+function goHome() {
+    window.location.href = 'index.html';
+}
+
+// Navigate to statistics
+function viewStatistics() {
+    window.location.href = 'statistics.html';
+}
+</script>
+
+</body>
+</html>

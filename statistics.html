@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Study Statistics - Study Planner</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<h1>Study Statistics</h1>
+
+<nav>
+    <button onclick="goHome()">Home</button>
+    <button onclick="viewPlans()">View All Plans</button>
+</nav>
+
+<div class="stats">
+    <h2>Your Study Summary</h2>
+    <p>Total Plans: <span id="totalPlans">0</span></p>
+    <p>Subjects Studying: <span id="uniqueSubjects">0</span></p>
+    <p>Total Study Time: <span id="totalTime">0 hours</span></p>
+</div>
+
+<h3>Subject Breakdown</h3>
+<ul id="subjectBreakdown">
+</ul>
+
+<script>
+// Load statistics when page opens
+window.onload = function() {
+    loadStatistics();
+}
+
+// Load all plans and calculate statistics
+async function loadStatistics() {
+    try {
+        const response = await fetch('/api/plans');
+        const plans = await response.json();
+        calculateAndDisplayStats(plans);
+    } catch (error) {
+        console.error('Error loading statistics:', error);
+    }
+}
+
+// Calculate and display statistics from plans data
+function calculateAndDisplayStats(plans) {
+    // Total plans
+    document.getElementById('totalPlans').textContent = plans.length;
+
+    // Unique subjects
+    const subjects = new Set(plans.map(plan => plan.subject.toLowerCase()));
+    document.getElementById('uniqueSubjects').textContent = subjects.size;
+
+    // Total study time
+    let totalMinutes = 0;
+    const subjectTimes = {};
+
+    plans.forEach(plan => {
+        const hours = extractHours(plan.time);
+        totalMinutes += hours * 60;
+
+        const subj = plan.subject.toLowerCase();
+        subjectTimes[subj] = (subjectTimes[subj] || 0) + hours;
+    });
+
+    const totalHours = Math.round(totalMinutes / 60 * 10) / 10;
+    document.getElementById('totalTime').textContent = totalHours + ' hours';
+
+    // Display subject breakdown
+    const breakdownList = document.getElementById('subjectBreakdown');
+    breakdownList.innerHTML = '';
+    
+    for (const subject in subjectTimes) {
+        const item = document.createElement('li');
+        item.textContent = `${subject}: ${subjectTimes[subject]} hours`;
+        breakdownList.appendChild(item);
+    }
+}
+
+// Extract hours from time string
+function extractHours(timeString) {
+    const numbers = timeString.match(/\d+/);
+    if (numbers) {
+        return parseInt(numbers[0]);
+    }
+    return 1; // Default to 1 hour if no number found
+}
+
+// Navigate to home
+function goHome() {
+    window.location.href = 'index.html';
+}
+
+// Navigate to view plans
+function viewPlans() {
+    window.location.href = 'view-plans.html';
+}
+</script>
+
+</body>
+</html>
